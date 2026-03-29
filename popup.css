@@ -1,0 +1,116 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 320px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+  color: #333;
+}
+
+.container { padding: 16px; }
+
+h1 { font-size: 16px; margin-bottom: 14px; font-weight: 700; }
+
+h2 {
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+section {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eee;
+}
+section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+input[type="url"],
+input[type="text"],
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fafafa;
+}
+input:focus, textarea:focus {
+  outline: none;
+  border-color: #4A90D9;
+  background: #fff;
+}
+textarea {
+  min-height: 80px;
+  resize: vertical;
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.15s, background 0.15s;
+}
+.btn:hover { opacity: 0.9; }
+.btn:active { opacity: 0.8; }
+
+.btn-record { background: #333; color: #fff; }
+.btn-record.recording { background: #e53e3e; animation: pulse 1.5s infinite; }
+
+.btn-execute { background: #4A90D9; color: #fff; }
+.btn-execute.executing { background: #e53e3e; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.btn-small {
+  padding: 8px 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn-small:hover { background: #f5f5f5; }
+
+.info { font-size: 12px; color: #666; margin-top: 6px; }
+.success { color: #38a169; font-weight: 500; }
+.warning { color: #d69e2e; }
+.error { color: #e53e3e; }
+.hidden { display: none; }
+
+.settings-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.settings-row input { flex: 1; }
+
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-group input { flex: 1; }
+
+.link {
+  color: #4A90D9;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.link:hover { text-decoration: underline; }

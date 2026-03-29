@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Record & Repeat</h1>
+
+    <section class="settings">
+      <h2>Settings</h2>
+      <div class="settings-row">
+        <input type="url" id="endpoint" placeholder="https://api.example.com">
+      </div>
+      <div class="settings-row" style="margin-top: 6px;">
+        <input type="text" id="llm-key" placeholder="Gemini API key (LLM fallback)">
+        <button id="save-settings" class="btn-small">Save</button>
+      </div>
+    </section>
+
+    <section class="record">
+      <h2>Record</h2>
+      <button id="record-btn" class="btn btn-record">Start Recording</button>
+      <div id="step-count" class="info"></div>
+      <div id="record-result" class="info hidden"></div>
+    </section>
+
+    <section class="execute">
+      <h2>Execute</h2>
+      <div class="input-group">
+        <input type="text" id="flow-id" placeholder="Flow ID">
+        <a href="#" id="toggle-json" class="link">paste JSON</a>
+      </div>
+      <textarea id="flow-json" class="hidden" placeholder='Paste flow JSON here...'></textarea>
+      <button id="execute-btn" class="btn btn-execute">Execute</button>
+      <div id="exec-progress" class="info"></div>
+    </section>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
