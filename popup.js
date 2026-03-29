@@ -70,20 +70,32 @@ $('#execute-btn').addEventListener('click', () => {
   if (!state.executing) {
     const flowId = $('#flow-id').value.trim();
     const flowJson = $('#flow-json').value.trim();
+    const parametersJson = $('#parameters').value.trim();
+
+    let parameters;
+    if (parametersJson) {
+      try {
+        parameters = JSON.parse(parametersJson);
+      } catch {
+        $('#exec-progress').textContent = 'Invalid parameters JSON';
+        $('#exec-progress').className = 'info error';
+        return;
+      }
+    }
 
     let msg;
     if (flowJson) {
       try {
         const parsed = JSON.parse(flowJson);
         const steps = parsed.steps || parsed;
-        msg = { type: 'execute-flow', steps };
+        msg = { type: 'execute-flow', steps, parameters };
       } catch {
-        $('#exec-progress').textContent = 'Invalid JSON';
+        $('#exec-progress').textContent = 'Invalid flow JSON';
         $('#exec-progress').className = 'info error';
         return;
       }
     } else if (flowId) {
-      msg = { type: 'execute-flow', flowId };
+      msg = { type: 'execute-flow', flowId, parameters };
     } else {
       $('#exec-progress').textContent = 'Enter a Flow ID or paste JSON';
       $('#exec-progress').className = 'info warning';

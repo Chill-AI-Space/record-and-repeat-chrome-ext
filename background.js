@@ -214,8 +214,32 @@ async function handleStopRecording(sendResponse) {
 
 // ===== EXECUTION =====
 
+// ===== PARAMETER SUBSTITUTION =====
+
+function substituteInStep(step, params) {
+  if (!params || !Object.keys(params).length) return step;
+
+  const str = JSON.stringify(step);
+  let substituted = str;
+
+  for (const [key, value] of Object.entries(params)) {
+    const regex = new RegExp(`\\{\\{${key}\\}\\}`, 'g');
+    substituted = substituted.replace(regex, value);
+  }
+
+  try {
+    return JSON.parse(substituted);
+  } catch (e) {
+    console.error('Failed to parse substituted step:', e);
+    return step; // fallback to original
+  }
+}
+
+// ===== EXECUTION =====
+
 async function handleExecuteFlow(msg, sendResponse) {
-  const { flowId, steps: directSteps } = msg;
+  const { flowId, steps: directSteps, parameters: runtimeParams } = msg;
+  let flow;
   let steps;
 
   if (directSteps) {
@@ -224,8 +248,8 @@ async function handleExecuteFlow(msg, sendResponse) {
     try {
       const resp = await fetch(`${settings.endpoint}/flows/${flowId}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
-      steps = data.steps;
+      flow = await resp.json();
+      steps = flow.steps;
     } catch (err) {
       sendResponse({ error: `Failed to fetch flow: ${err.message}` });
       return;
@@ -240,6 +264,15 @@ async function handleExecuteFlow(msg, sendResponse) {
     return;
   }
 
+  // Merge parameters: flow.parameters (defaults) + runtimeParams (overrides)
+  const params = {
+    ...(flow?.parameters || {}),
+    ...(runtimeParams || {}),
+  };
+
+  // Substitute parameters in all steps
+  const substitutedSteps = steps.map(step => substituteInStep(step, params));
+
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab) {
     sendResponse({ error: 'No active tab' });
@@ -249,7 +282,7 @@ async function handleExecuteFlow(msg, sendResponse) {
   executing = {
     active: true,
     tabId: tab.id,
-    steps,
+    steps: substitutedSteps,
     currentStep: 0,
     lastStarted: -1,
     flowId: flowId || '',
@@ -259,22 +292,22 @@ async function handleExecuteFlow(msg, sendResponse) {
   chrome.action.setBadgeBackgroundColor({ color: '#4A90D9' });
 
   // If first step is navigate, do it from background
-  if (steps[0]?.action === 'navigate' && steps[0].url) {
+  if (substitutedSteps[0]?.action === 'navigate' && substitutedSteps[0].url) {
     executing.currentStep = 1;
-    await chrome.tabs.update(tab.id, { url: steps[0].url });
+    await chrome.tabs.update(tab.id, { url: substitutedSteps[0].url });
     // Content script will pick up remaining steps when page loads
   } else {
     // Tell content script to start executing
-    chrome.tabs.sendMessage(tab.id, { type: 'execute-steps', steps, startFrom: 0 }, () => {
+    chrome.tabs.sendMessage(tab.id, { type: 'execute-steps', steps: substitutedSteps, startFrom: 0 }, () => {
       if (chrome.runtime.lastError) {
         chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] }, () => {
-          chrome.tabs.sendMessage(tab.id, { type: 'execute-steps', steps, startFrom: 0 });
+          chrome.tabs.sendMessage(tab.id, { type: 'execute-steps', steps: substitutedSteps, startFrom: 0 });
         });
       }
     });
   }
 
-  sendResponse({ ok: true, stepCount: steps.length });
+  sendResponse({ ok: true, stepCount: substitutedSteps.length });
 }
 
 // ===== NAVIGATION HANDLING =====

@@ -107,6 +107,52 @@ GET {endpoint}/flows/{id}
 
 Действия: `click`, `fill` (+ value), `select` (+ value, optionText), `keypress` (+ key), `navigate` (+ url), `wait`.
 
+## Параметризация сценариев
+
+Один сценарий можно использовать для разных данных — подставляй переменные через `{{name}}`:
+
+**Flow с параметрами:**
+```json
+{
+  "parameters": {
+    "jobTitle": "Software Engineer",
+    "location": "Remote",
+    "company": "Acme Corp"
+  },
+  "steps": [
+    {
+      "action": "fill",
+      "find": { "id": "job-title" },
+      "value": "{{jobTitle}}"
+    },
+    {
+      "action": "fill",
+      "find": { "name": "location" },
+      "value": "{{location}}"
+    },
+    {
+      "action": "click",
+      "find": { "text": "Post Job" }
+    }
+  ]
+}
+```
+
+**При выполнении** (в поле Parameters popup'а):
+```json
+{
+  "jobTitle": "Senior Developer",
+  "location": "New York"
+}
+```
+
+Результат: `"Software Engineer"` → `"Senior Developer"`, `"Remote"` → `"New York"`, `"company"` остаётся `"Acme Corp"` (дефолт).
+
+**Использование:**
+1. Запиши процесс создания вакансии один раз
+2. Вручную замени захардкоженные значения на `{{jobTitle}}`, `{{description}}` и т.д.
+3. Запускай с разными параметрами — один flow на все вакансии
+
 ## Структура файлов
 
 ```
